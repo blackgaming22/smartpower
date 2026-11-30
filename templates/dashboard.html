@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}داشبۆرد{% endblock %}
+{% macro steps(items, active) %}<div class="stepper">{% for s in items %}<span class="{{ 'done' if loop.index0 < active else ('on' if loop.index0 == active) }}"><b>{{ loop.index }}</b> {{ s }}</span>{% endfor %}</div>{% endmacro %}
+{% block content %}
+{% set r = roles[role] %}
+<div class="hero mini" style="border-color: {{ r.color }}">
+  <i class="fa-solid {{ r.icon }} big" style="color: {{ r.color }}"></i>
+  <div><h2>{{ me.name }} · {{ r.title }}</h2><p class="note">{{ r.job }}</p></div>
+</div>
+
+{% if not p %}
+  {% if role == 'top' %}
+  <form method="post" action="{{ url_for('create') }}" class="panel">
+    <h3><i class="fa-solid fa-bullseye"></i> ئامانجی پرۆژە دیاری بکە (Planning: ٣ ماوە)</h3>
+    {{ steps(['Choose goals', 'Collect information', 'Make alternatives', 'Choose alternative', 'Implementation & evaluation'], 0) }}
+    <div class="fg">
+      <div><label>ناوی پرۆژە</label><input name="name" required value="وێستگەی کارەبای نوێ"></div>
+      <div><label>شار</label><select name="city">{% for k, c in cities.items() %}<option value="{{ k }}">{{ c.name }}</option>{% endfor %}</select></div>
+      <div><label>جۆری وێستگە</label><select name="station">{% for k, s in stations.items() %}<option value="{{ k }}">{{ s.name }}</option>{% endfor %}</select></div>
+      <div><label>بودجە (ملیۆن دۆلار)</label><input name="budget" type="number" min="1" value="300" required></div>
+      <div><label>ئامانجی کات (ڕۆژ)</label><input name="deadline" type="number" min="30" value="400" required></div>
+      <div><label>ئامانجی درێژخایەن (٣–١٠ ساڵ)</label><input name="goal_long" value="بەشداریکردن لە دابینکردنی کارەبای ناوچەکە"></div>
+      <div><label>ئامانجی مامناوەند (١–٣ ساڵ)</label><input name="goal_mid" value="تەواوکردنی وێستگە و بەستنەوەی بە تۆڕ"></div>
+      <div><label>ئامانجی کورتخایەن (کەمتر لە ساڵێک)</label><input name="goal_short" value="دەستپێکردنی کار و دابینکردنی کەلوپەل"></div>
+      <div><label>شێوازی بڕیاردان (Lecture 3)</label><select name="mode"><option value="central">Centralized: باڵا پلانەکە پەسەند دەکات</option><option value="decentral">Decentralized: ناوەند ڕاستەوخۆ جێبەجێی دەکات</option></select></div>
+    </div>
+    <button class="btn" type="submit"><i class="fa-solid fa-paper-plane"></i> ناردن بۆ بەڕێوەبەری ناوەند</button>
+  </form>
+  {% else %}<div class="alert"><i class="fa-solid fa-hourglass-half"></i> هێشتا پرۆژە دروست نەکراوە. چاوەڕێی بەڕێوەبەری باڵا بە.</div>{% endif %}
+{% else %}
+  {% set s = S[p.station] %}
+  <div class="panel" style="border-top:4px solid {{ s.color }}">
+    <h3><i class="fa-solid {{ s.icon }}" style="color:{{ s.color }}"></i> {{ p.name }} · {{ cities[p.city].name }}</h3>
+    <p class="note">{{ s.name }}</p>
+    <span class="st st-{{ p.status }}">{{ status[p.status] }}</span>
+    <span class="tag">{{ 'Decentralized' if p.mode == 'decentral' else 'Centralized' }}</span>
+    {% if p.goals.long or p.goals.mid or p.goals.short %}<div class="horizons">
+      <div><small>درێژخایەن · ٣–١٠ ساڵ</small>{{ p.goals.long or '-' }}</div>
+      <div><small>مامناوەند · ١–٣ ساڵ</small>{{ p.goals.mid or '-' }}</div>
+      <div><small>کورتخایەن · &lt; ١ ساڵ</small>{{ p.goals.short or '-' }}</div></div>{% endif %}
+    <div class="stats">
+      <div><small>بودجە</small><b>{{ p.budget }}M$</b></div>
+      <div><small>ئامانجی کات</small><b>{{ p.deadline }} ڕۆژ</b></div>
+      {% if tot %}
+      <div><small>خەمڵاندنی کات</small><b><span dir="ltr">{{ tot.dmin }}–{{ tot.dmax }}</span> ڕۆژ</b></div>
+      <div class="{{ 'over' if tot.cost > p.budget else '' }}"><small>خەمڵاندنی تێچوو</small><b>{{ tot.cost }}M$</b></div>
+      {% endif %}
+    </div>
+    {% if tot and (tot.cost > p.budget or tot.dmin > p.deadline) %}
+    <div class="alert bad"><i class="fa-solid fa-triangle-exclamation"></i> خەمڵاندنەکە لە بودجە یان ئامانجی کات تێدەپەڕێت!</div>{% endif %}
+    <label>پێشکەوتن: {{ p.progress }}%</label>
+    <div class="bar"><div style="width:{{ p.progress }}%;background:{{ s.color }}"></div></div>
+  </div>
+
+  {% if p.status == 'created' and role == 'middle' %}
+  <form method="post" action="{{ url_for('plan') }}" class="panel">
+    <h3><i class="fa-solid fa-diagram-project"></i> پلان و خەمڵاندن (Organizing)</h3>
+    {{ steps(['Choose goals', 'Collect information', 'Make alternatives', 'Choose alternative', 'Implementation & evaluation'], 1) }}
+    {% if p.mode == 'decentral' %}<p class="note">شێوازی Decentralized: پلانەکە ڕاستەوخۆ دەست پێدەکات و پێویستی بە پەسەندی بەڕێوەبەری باڵا نییە.</p>{% endif %}
+    <div class="fg">
+      <div><label>ژمارەی کارمەند</label><input name="workers" type="number" min="20" value="200"></div>
+      <div><label>کاتژمێری کار لە ڕۆژێکدا</label><input name="hours" type="number" min="4" max="16" value="8"></div>
+      <div><label>کوالێتی کەلوپەل</label><select name="quality"><option value="high">بەرز</option><option value="mid" selected>مامناوەند</option><option value="low">نزم</option></select></div>
+    </div>
+    <button class="btn" type="submit"><i class="fa-solid fa-calculator"></i> خەمڵاندن و ناردن بۆ بەڕێوەبەری باڵا</button>
+  </form>
+  {% elif p.status == 'planned' and role == 'top' %}
+  <form method="post" action="{{ url_for('approve') }}" class="panel">
+    <h3><i class="fa-solid fa-clipboard-check"></i> پلانی بەڕێوەبەری ناوەند: {{ p.plan.workers }} کارمەند · {{ p.plan.hours }} کاتژمێر · کوالێتی {{ {'high':'بەرز','mid':'مامناوەند','low':'نزم'}[p.plan.quality] }}</h3>
+    <button class="btn" name="action" value="approve"><i class="fa-solid fa-check"></i> پەسەندکردن</button>
+    <button class="btn danger" name="action" value="reject"><i class="fa-solid fa-xmark"></i> ڕەتکردنەوە</button>
+  </form>
+  {% elif p.status == 'running' and role == 'first' %}
+  <div class="panel"><h3><i class="fa-solid fa-hard-hat"></i> کاری ڕۆژانە (Leading)</h3>
+    <form method="post" action="{{ url_for('progress') }}" oninput="o.value=v.value+'%'">
+      <label>پێشکەوتنی نوێ: <output name="o">{{ p.progress }}%</output></label>
+      <input type="range" name="value" id="v" name="v" min="{{ p.progress }}" max="100" value="{{ p.progress }}">
+      <button class="btn" type="submit"><i class="fa-solid fa-floppy-disk"></i> تۆمارکردن</button>
+    </form>
+    <h3 style="margin-top:22px"><i class="fa-solid fa-triangle-exclamation"></i> ڕاگەیاندنی کێشە</h3>
+    <form method="post" action="{{ url_for('incident') }}" class="row">
+      {% for k, i in incidents.items() %}<button class="btn danger" name="kind" value="{{ k }}"><i class="fa-solid {{ i.icon }}"></i> {{ i.name }}</button>{% endfor %}
+    </form></div>
+  {% elif p.status == 'incident' and role == 'middle' %}
+  {% set inc = incidents[p.incident] %}
+  <form method="post" action="{{ url_for('resolve') }}" class="panel">
+    <h3><i class="fa-solid {{ inc.icon }}"></i> {{ inc.name }} · بڕیار بدە (Controlling)</h3>
+    {% set mt = meta[p.incident] %}
+    <p><span class="tag {{ mt.type }}">{{ 'Programmed Decision: کێشەی دووبارە' if mt.type == 'programmed' else 'Non-programmed Decision: کێشەی نوێ' }}</span></p>
+    {{ steps(['Recognize need', 'Generate alternatives', 'Evaluate alternatives', 'Choose', 'Implement', 'Learn from feedback'], 2) }}
+    {% for text, d, c in inc.opts %}
+    <label class="opt"><input type="radio" name="opt" value="{{ loop.index0 }}" required>
+      <span>{{ text }}
+        <em class="tag {{ mt.opts[loop.index0][0] }}">{{ 'Leader' if mt.opts[loop.index0][0] == 'leader' else 'Manager' }}</em>
+        {% if mt.type == 'programmed' and mt.policy == loop.index0 %}<em class="tag pol">سیاسەتی ئامادە</em>{% endif %}
+        <small>+{{ d }} ڕۆژ · +{{ c }}% تێچوو</small></span></label>{% endfor %}
+    <button class="btn" type="submit"><i class="fa-solid fa-gavel"></i> بڕیارەکە جێبەجێ بکە</button>
+  </form>
+  {% elif p.status == 'done' %}
+  <div class="alert ok"><i class="fa-solid fa-flag-checkered"></i> پرۆژە تەواو بوو! کۆتا تێچوو: {{ tot.cost }}M$ · ڕۆژ: {{ tot.dmin }}–{{ tot.dmax }}</div>
+  {% else %}
+  <div class="alert"><i class="fa-solid fa-hourglass-half"></i> {{ status[p.status] }}، چاوەڕێی ئاستی پەیوەندیدار بە.</div>
+  {% endif %}
+
+{% if role == 'top' and p.status in ['running', 'incident', 'done'] %}
+  <div class="alert ok"><i class="fa-solid fa-video"></i> کامێراکانی شوێنی پرۆژە بەردەستن. <a href="{{ url_for('cameras') }}" style="color:#fff;font-weight:700">رووماڵ</a> · <a href="{{ url_for('timeline') }}" style="color:#fff;font-weight:700">هێڵی کات</a></div>
+  {% endif %}
+
+
+  {% set RS = {'pending': 'چاوەڕێ', 'approved': 'پەسەند کرا', 'rejected': 'ڕەتکرایەوە'} %}
+  {% if p.status in ['running', 'incident'] and role == 'first' %}
+  <div class="panel"><h3><i class="fa-solid fa-list-check"></i> ئەرکەکانی من</h3>
+    {% for t in p.tasks %}<form method="post" action="{{ url_for('task_done') }}" class="trow">
+      <span class="{{ 'tdone' if t.done }}"><i class="{{ 'fa-solid fa-circle-check' if t.done else 'fa-regular fa-circle' }}"></i> {{ t.text }}</span>
+      {% if not t.done %}<button class="btn small" name="i" value="{{ loop.index0 }}" style="--c:#4ade80">تەواو بوو</button>{% endif %}</form>
+    {% else %}<p class="note">هێشتا بەڕێوەبەری ناوەند ئەرکێکی دیاری نەکردووە.</p>{% endfor %}</div>
+  <form method="post" action="{{ url_for('report') }}" class="panel"><h3><i class="fa-solid fa-clipboard-list"></i> ڕاپۆرتی ڕۆژانە</h3>
+    <div class="fg"><div><label>ژمارەی کارمەندی ئامادە</label><input name="workers" type="number" min="0" value="150" required></div>
+    <div><label>تێبینی</label><input name="note" placeholder="بۆ نموونە: کاری بنەما تەواو بوو" required></div></div>
+    <button class="btn" type="submit"><i class="fa-solid fa-paper-plane"></i> ناردن بۆ ناوەند</button></form>
+  <form method="post" action="{{ url_for('make_request') }}" class="panel"><h3><i class="fa-solid fa-hand"></i> ناردنی داواکاری بۆ بەڕێوەبەری ناوەند</h3>
+    <div class="row">{% for k, r in reqs.items() %}<button class="btn small camt" name="kind" value="{{ k }}"><i class="fa-solid {{ r.icon }}"></i> {{ r.name }}</button>{% endfor %}</div></form>
+  {% elif p.status in ['running', 'incident'] and role == 'middle' %}
+  <form method="post" action="{{ url_for('task_add') }}" class="panel"><h3><i class="fa-solid fa-list-check"></i> دیاریکردنی ئەرک بۆ هێڵی یەکەم</h3>
+    <div class="row"><input name="text" placeholder="بۆ نموونە: دامەزراندنی تۆربین" required style="flex:1;min-width:220px"><button class="btn" type="submit"><i class="fa-solid fa-plus"></i> زیادکردن</button></div>
+    {% for t in p.tasks %}<div class="trow"><span class="{{ 'tdone' if t.done }}"><i class="{{ 'fa-solid fa-circle-check' if t.done else 'fa-regular fa-circle' }}"></i> {{ t.text }}</span></div>{% endfor %}</form>
+  <div class="panel"><h3><i class="fa-solid fa-inbox"></i> داواکارییەکانی هێڵی یەکەم</h3>
+    {% for r in p.requests %}{% set i = reqs[r.kind] %}<form method="post" action="{{ url_for('decide') }}" class="trow">
+      <span><i class="fa-solid {{ i.icon }}"></i> {{ i.name }} <small class="note" dir="ltr">({{ i.days }}d · +{{ i.pct }}%)</small> · {{ RS[r.status] }}</span>
+      {% if r.status == 'pending' %}<span><input type="hidden" name="i" value="{{ loop.index0 }}"><button class="btn small" name="action" value="approve" style="--c:#4ade80">پەسەند</button> <button class="btn danger small" name="action" value="reject">ڕەت</button></span>{% endif %}</form>
+    {% else %}<p class="note">هیچ داواکارییەک نەهاتووە.</p>{% endfor %}</div>
+  {% endif %}
+  {% if role in ['middle', 'top'] and p.decisions %}
+  <div class="panel"><h3><i class="fa-solid fa-scale-balanced"></i> بڕیارەکان و فیدباک (هەنگاوی ٦: Learn from feedback)</h3>
+    {% for x in p.decisions %}<form method="post" action="{{ url_for('feedback') }}" class="trow">
+      <span>{{ x.text }} <em class="tag {{ x.type }}">{{ 'Programmed' if x.type == 'programmed' else 'Non-programmed' }}</em>
+        <em class="tag {{ x.style }}">{{ 'Leader' if x.style == 'leader' else 'Manager' }}</em></span>
+      {% if x.feedback %}<span class="{{ 'tdone' if x.feedback == 'good' else 'over' }}">{{ 'سەرکەوتوو بوو' if x.feedback == 'good' else 'باش نەبوو' }}</span>
+      {% elif role == 'middle' %}<span><input type="hidden" name="i" value="{{ loop.index0 }}">
+        <button class="btn small" name="value" value="good" style="--c:#4ade80">سەرکەوتوو</button>
+        <button class="btn danger small" name="value" value="bad">باش نەبوو</button></span>
+      {% else %}<span class="note">چاوەڕێی هەڵسەنگاندن</span>{% endif %}</form>{% endfor %}</div>
+  {% endif %}
+  {% if role in ['middle', 'top'] and p.status in ['running', 'incident', 'done'] and p.reports %}
+  <div class="panel"><h3><i class="fa-solid fa-clipboard-list"></i> ڕاپۆرتە ڕۆژانەکان</h3><table>
+    {% for r in p.reports[:5] %}<tr><td>{{ r.t }}</td><td>{{ r.workers }} کارمەند</td><td>{{ r.progress }}%</td><td>{{ r.note }}</td></tr>{% endfor %}</table></div>
+  {% endif %}
+  {% if role == 'top' and p.status in ['running', 'incident', 'done'] %}
+  <div class="panel"><h3><i class="fa-solid fa-chart-simple"></i> چاودێری گشتی</h3><div class="stats">
+    <div><small>ئەرکە تەواوەکان</small><b>{{ p.tasks|selectattr('done')|list|length }} / {{ p.tasks|length }}</b></div>
+    <div><small>ڕاپۆرتی ڕۆژانە</small><b>{{ p.reports|length }}</b></div>
+    <div><small>داواکاری چاوەڕێ</small><b>{{ p.requests|selectattr('status', 'equalto', 'pending')|list|length }}</b></div>
+    <div><small>کێشە ڕووداوەکان</small><b>{{ p.incidents_n }}</b></div></div></div>
+  {% endif %}
+  {% if role == 'top' and p.status in ['running', 'incident', 'done'] and tot %}
+  <div class="panel"><h3><i class="fa-solid fa-gauge"></i> پڕۆسەی Control (Lecture 5)</h3>
+    <div class="ctl">
+      <div><small>1. Standard · ستانداردەکان</small><b>{{ p.budget }}M$ · {{ p.deadline }} ڕۆژ</b></div>
+      <div><small>2. Measure · پێوانە</small><b>{{ p.progress }}% · {{ tot.cost }}M$ · <span dir="ltr">{{ tot.dmin }}–{{ tot.dmax }}</span> ڕۆژ</b></div>
+      <div><small>3. Corrective Action · چاکسازی</small><b>{{ p.decisions|length }} بڕیار · +{{ p.extra_days }} ڕۆژ · +{{ p.extra_cost|round(1) }}M$</b></div>
+    </div>
+    <div class="ctl">
+      <div><small>Feed-forward · پێش دەستپێکردن</small><b class="{{ 'over' if tot.cost > p.budget or tot.dmin > p.deadline }}">{{ 'خەمڵاندن لە ستانداردەکە تێدەپەڕێت' if tot.cost > p.budget or tot.dmin > p.deadline else 'خەمڵاندن لە ناو ستانداردەکەدایە' }}</b></div>
+      <div><small>Concurrent · لە کاتی کارکردن</small><b>{{ p.reports|length }} ڕاپۆرتی ڕۆژانە · {{ p.progress }}%</b></div>
+      <div><small>Feedback · دوای کار</small><b>{{ p.decisions|selectattr('feedback')|list|length }} / {{ p.decisions|length }} بڕیار هەڵسەنگێنراون</b></div>
+    </div></div>
+  {% endif %}
+  {% if role in ['top', 'middle'] and p.status in ['running', 'incident', 'done'] %}
+  <div class="panel"><h3><i class="fa-solid fa-user-tie"></i> ڕێبەرایەتی و دەسەڵات (Leadership, Lecture 4)</h3>
+    <div class="ctl">
+      <div><small>بڕیاری ستایلی Leader</small><b>{{ p.decisions|selectattr('style', 'equalto', 'leader')|list|length }}</b></div>
+      <div><small>بڕیاری ستایلی Manager</small><b>{{ p.decisions|selectattr('style', 'equalto', 'manager')|list|length }}</b></div>
+    </div>
+    <div class="ctl">
+      <div><small>Legitimate</small><b>{{ p.powers.legitimate }}</b></div>
+      <div><small>Reward</small><b>{{ p.powers.reward }}</b></div>
+      <div><small>Coercive</small><b>{{ p.powers.coercive }}</b></div>
+      <div><small>Expert</small><b>{{ p.powers.expert }}</b></div>
+    </div></div>
+  {% endif %}
+  <div class="panel"><h3><i class="fa-solid fa-list-check"></i> تۆماری چالاکی (چاودێری)</h3>
+    <table>{% for l in p.log %}<tr><td>{{ l.t }}</td><td>{{ l.who }} <small>({{ l.role }})</small></td><td>{{ l.text }}</td></tr>{% endfor %}</table></div>
+  {% if role == 'top' %}<form method="post" action="{{ url_for('reset') }}"><button class="btn danger small"><i class="fa-solid fa-rotate-right"></i> پرۆژەی نوێ</button></form>{% endif %}
+{% endif %}
+{% endblock %}

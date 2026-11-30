@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}چوونەژوورەوە{% endblock %}
+{% block content %}
+<h2 class="title"><i class="fa-solid fa-id-card-clip"></i> کارتی خۆت هەڵبژێرە و پاسۆردەکەی بنووسە</h2>
+<form method="post">
+  <div class="idgrid">
+    {% for k, u in users.items() %}{% set r = roles[u.role] %}
+    <label class="rp id" style="--c: {{ r.color }}">
+      <input type="radio" name="username" value="{{ k }}" required>
+      <div class="idc">
+        <img src="{{ url_for('static', filename='images/ids/' ~ k ~ '.png') }}" alt="{{ u.name }}">
+        <span class="idrole"><i class="fa-solid {{ r.icon }}"></i> {{ r.title }}</span>
+      </div>
+    </label>{% endfor %}
+  </div>
+  <div class="panel narrow">
+    {% if err %}<div class="alert bad"><i class="fa-solid fa-lock"></i> {{ err }}</div>{% endif %}
+    <label>پاسۆردی ئەم کارتە</label>
+    <input name="password" type="password" required autofocus>
+    <button class="btn" type="submit"><i class="fa-solid fa-right-to-bracket"></i> چوونەژوورەوە</button>
+  </div>
+</form>
+{% endblock %}

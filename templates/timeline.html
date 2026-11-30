@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}هێڵی کات{% endblock %}
+{% block content %}
+<h2 class="title"><i class="fa-solid fa-timeline"></i> هێڵی کاتی پرۆژە: {{ p.name }}</h2>
+
+<div class="panel" id="tl">
+  <h3><i class="fa-solid fa-timeline"></i> هێڵی کاتی پرۆژە (Time Travel)</h3>
+  <div class="stats">
+    <div><small>ڕۆژ</small><b><span id="tday">0</span> / {{ total }}</b></div>
+    <div><small>بەروار</small><b id="tdate" dir="ltr">-</b></div>
+    <div><small>قۆناغ</small><b id="tphase">-</b></div>
+    <div><small>پێشکەوتن</small><b id="tpct">0%</b></div>
+  </div>
+  <div class="phases" id="phases"></div>
+  <div class="bar"><div id="tbar" style="width:0;background:var(--brand)"></div></div>
+  <div class="row" style="margin-top:14px;align-items:center">
+    <button class="btn" id="tplay" type="button"><i class="fa-solid fa-play"></i> دەستپێکردن</button>
+    <button class="btn danger" id="treset" type="button"><i class="fa-solid fa-rotate-left"></i> سەرلەنوێ</button>
+    <select id="tspeed" style="width:auto"><option value="1">١ چرکە = ١ ڕۆژ</option><option value="5">١ چرکە = ٥ ڕۆژ</option><option value="10">١ چرکە = ١٠ ڕۆژ</option></select>
+  </div>
+  <ul class="mile" id="tmile"></ul>
+</div>
+<script>
+(function(){
+  const T={{ total }}, SIG="{{ p.name }}|{{ total }}", K='spm_sim';
+  const P=[["ئامادەکاری شوێن",0,10],["بنەما و بنیات",10,30],["پێکهاتەی بینا",30,55],["دامەزراندنی ئامێرەکان",55,80],["تاقیکردنەوە",80,95],["دەستپێکردنی کارکردن",95,100]];
+  const $=id=>document.getElementById(id);
+  const load=()=>{try{const q=JSON.parse(localStorage.getItem(K)||'null');if(q&&q.sig===SIG)return q;}catch(e){}
+    return {sig:SIG,T:T,day0:0,t0:0,speed:1,running:false,start:null};};
+  const save=q=>localStorage.setItem(K,JSON.stringify(q));
+  const cur=q=>q.running?Math.min(T,q.day0+Math.floor((Date.now()-q.t0)/1000)*q.speed):q.day0;
+  $('phases').innerHTML=P.map(p=>`<div class="ph" style="flex:${p[2]-p[1]}"><i></i><span>${p[0]}</span></div>`).join('');
+  $('tmile').innerHTML=P.map(p=>`<li><i class="fa-regular fa-circle"></i> ${p[0]} <small dir="ltr">day ${Math.round(T*p[1]/100)}</small></li>`).join('');
+  $('tspeed').value=load().speed;
+  function draw(){
+    let q=load(), day=cur(q);
+    if(q.running&&day>=T){q.day0=T;q.running=false;save(q);}
+    const pct=Math.min(100,day/T*100), d=new Date((q.start||Date.now())+day*864e5);
+    $('tday').textContent=day; $('tpct').textContent=Math.round(pct)+'%'; $('tbar').style.width=pct+'%';
+    $('tdate').textContent=d.toLocaleDateString('en-GB');
+    let c=P.findIndex(p=>pct>=p[1]&&pct<p[2]); if(pct>=100)c=P.length;
+    $('tphase').textContent=day==0?'-':(c>=P.length?'تەواو بوو':P[c][0]);
+    document.querySelectorAll('.ph').forEach((el,i)=>{el.firstChild.style.width=Math.max(0,Math.min(100,(pct-P[i][1])/(P[i][2]-P[i][1])*100))+'%';});
+    document.querySelectorAll('#tmile li').forEach((li,i)=>{const done=pct>=P[i][2];li.className=done?'done':'';li.firstChild.className=done?'fa-solid fa-circle-check':'fa-regular fa-circle';});
+    $('tplay').innerHTML=q.running?'<i class="fa-solid fa-pause"></i> وەستان':'<i class="fa-solid fa-play"></i> دەستپێکردن';
+  }
+  $('tplay').onclick=()=>{let q=load(),d=cur(q);
+    if(q.running){q.day0=d;q.running=false;}
+    else{if(d>=T){d=0;q.start=null;} if(!q.start)q.start=Date.now(); q.day0=d;q.t0=Date.now();q.speed=parseInt($('tspeed').value);q.running=true;}
+    save(q);draw();};
+  $('tspeed').onchange=()=>{let q=load();q.day0=cur(q);q.t0=Date.now();q.speed=parseInt($('tspeed').value);save(q);};
+  $('treset').onclick=()=>{localStorage.removeItem(K);draw();};
+  setInterval(draw,250); draw();
+})();
+</script>
+{% endblock %}

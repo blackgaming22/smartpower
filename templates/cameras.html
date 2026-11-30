@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}رووماڵ{% endblock %}
+{% block content %}
+<h2 class="title"><i class="fa-solid fa-video"></i> رووماڵی شوێنی پرۆژە: {{ p.name }}</h2>
+<div class="panel"><h3><i class="fa-solid fa-video"></i> کامێراکانی شوێنی پرۆژە (Live)</h3>
+  <div class="cctv" oncontextmenu="return false">
+    <video id="cv" autoplay muted loop playsinline disablepictureinpicture controlslist="nodownload noplaybackrate nofullscreen"></video>
+    <div class="scan"></div>
+    <div class="nosig" id="nosig"><i class="fa-solid fa-video-slash"></i><br>NO SIGNAL</div>
+    <div class="ov tl"><span class="rec"></span> LIVE · <b id="camname">CAM 1</b></div>
+    <div class="ov tr" id="clock" dir="ltr"></div>
+    <div class="ov bl" dir="ltr">{{ cities[p.city].name }} · SITE-A</div>
+  </div>
+  <div class="row camb">{% for i in [1, 2, 3, 4, 5, 6] %}<button type="button" class="btn small camt" data-i="{{ i }}"><i class="fa-solid fa-video"></i> CAM {{ i }}</button>{% endfor %}</div>
+</div>
+<script>
+(function(){
+  const SIG="{{ p.name }}|{{ total }}";
+  function simDay(){try{const q=JSON.parse(localStorage.getItem('spm_sim')||'null');if(!q||q.sig!==SIG)return 0;
+    return q.running?Math.min(q.T,q.day0+Math.floor((Date.now()-q.t0)/1000)*q.speed):q.day0;}catch(e){return 0}}
+  const v=document.getElementById('cv'), ns=document.getElementById('nosig'), src=i=>"{{ url_for('static', filename='videos/cam') }}"+i+".mp4";
+  function pick(i){
+    ns.style.display='none'; v.src=src(i); document.getElementById('camname').textContent='CAM '+i;
+    document.querySelectorAll('.camt').forEach(b=>b.classList.toggle('on',b.dataset.i==i));
+    v.play().catch(()=>{});
+  }
+  v.addEventListener('loadedmetadata',()=>{ if(v.duration>3) v.currentTime=Math.random()*(v.duration-1); });
+  v.addEventListener('error',()=>{ns.style.display='flex';});
+  document.querySelectorAll('.camt').forEach(b=>b.onclick=()=>pick(b.dataset.i));
+  const clk=()=>{const d=new Date(Date.now()+simDay()*864e5),z=n=>String(n).padStart(2,'0');
+    document.getElementById('clock').textContent=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds());};
+  clk(); setInterval(clk,1000); pick(1);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% macro sicon(s) -%}
+{% if s.img %}<span class="sicon"><img src="{{ url_for('static', filename='images/icons/' ~ s.img) }}" alt=""></span>
+{% else %}<span class="sicon" style="--c:{{ s.color }}"><i class="fa-solid {{ s.icon }}"></i></span>{% endif %}
+{%- endmacro %}

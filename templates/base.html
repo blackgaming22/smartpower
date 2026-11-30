@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <script>try{var s=sessionStorage,c='';if(!s.getItem('spm_intro'))c=' gate-on gate-intro';else if(s.getItem('spm_t')==='1')c=' gate-on';document.documentElement.className+=c;}catch(e){}</script>
+  <title>{% block title %}SmartPower Manager{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="gate" id="gate"><div class="door l"><i></i></div><div class="door r"><i></i></div>
+    <div class="gate-load" dir="ltr"><span>SYSTEM STARTING</span><div class="gbar"><b></b></div></div></div>
+  {% set ep = request.endpoint %}
+  <nav>
+    <div class="nav-side">
+      <a class="brand" href="{{ url_for('home') }}">SmartPower <span>Manager</span> <i class="fa-solid fa-bolt"></i></a>
+      <div class="links">
+        <a class="{{ 'on' if ep == 'home' }}" href="{{ url_for('home') }}"><i class="fa-solid fa-house"></i> سەرەکی</a>
+        <a class="{{ 'on' if ep == 'recommend' }}" href="{{ url_for('recommend') }}"><i class="fa-solid fa-wand-magic-sparkles"></i> پێشنیارکردن</a>
+        <a class="{{ 'on' if ep == 'structure' }}" href="{{ url_for('structure') }}"><i class="fa-solid fa-sitemap"></i> ڕێکخستن</a>
+      </div>
+    </div>
+    <a class="logo-badge" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="MZR"></a>
+    <div class="nav-side end links">
+      {% if me %}<a class="{{ 'on' if ep == 'dashboard' }}" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-gauge-high"></i> داشبۆرد</a>
+      {% if cams_ok %}<a class="{{ 'on' if ep == 'cameras' }}" href="{{ url_for('cameras') }}"><i class="fa-solid fa-video"></i> رووماڵ</a>
+      <a class="{{ 'on' if ep == 'timeline' }}" href="{{ url_for('timeline') }}"><i class="fa-solid fa-timeline"></i> هێڵی کات</a>{% endif %}
+      <a href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i> {{ me.name }}</a>
+      {% else %}<a class="{{ 'on' if ep == 'login' }}" href="{{ url_for('login') }}"><i class="fa-solid fa-right-to-bracket"></i> چوونەژوورەوە</a>{% endif %}
+    </div>
+  </nav>
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="strip"><span>CLEAN ENERGY // STABLE GRID</span><span class="c">Engineering Management · Erbil Technology College · 2026-2027</span><span>POWER SYSTEMS // SMART MANAGEMENT</span></footer>
+  <script src="{{ url_for('static', filename='js/gate.js') }}"></script>
+</body>
+</html>

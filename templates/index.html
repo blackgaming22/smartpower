@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sicon %}
+{% block content %}
+<section class="hero2">
+  <div class="hud tl-hud" dir="ltr">POWER GRID<br>ENERGY MANAGEMENT<br>RELIABLE SUPPLY<br><span>36.19°N · 44.01°E</span></div>
+  <div class="hero-core">
+    <i class="fa-solid fa-bolt hero-icon"></i>
+    <h1>بەڕێوەبردنی پرۆژەی وێستگەکانی کارەبا</h1>
+    <p>پلاندانان، ڕێکخستن، ڕێبەری و کۆنترۆڵ بۆ هەموو جۆرەکانی وێستگەی کارەبا لە کوردستان</p>
+    <a class="btn" href="{{ url_for('recommend') }}"><i class="fa-solid fa-wand-magic-sparkles"></i> کام وێستگە بۆ من باشترە؟</a>
+    <a class="btn ghost" href="{{ url_for('login') }}"><i class="fa-solid fa-right-to-bracket"></i> چوونەژوورەوە</a>
+  </div>
+  <div class="hud-panel" dir="ltr">
+    <div><small>STATION TYPES</small><b>{{ stations|length }}</b></div>
+    <div><small>FIT FOR KURDISTAN</small><b>{{ fit }}</b></div>
+    <div><small>REGIONS</small><b>{{ cities|length }}</b></div>
+    <div><small>MGMT LEVELS</small><b>3</b></div>
+  </div>
+</section>
+
+<div class="chips"><i class="fa-solid fa-location-dot"></i> ناوچەکانی کوردستان:
+  {% for c in cities.values() %}<span>{{ c.name }}</span>{% endfor %}</div>
+<h2 class="title">جۆرەکانی وێستگە</h2>
+<div class="rail-wrap">
+  <button class="arrow r" data-d="1" type="button"><i class="fa-solid fa-chevron-right"></i></button>
+  <button class="arrow l" data-d="-1" type="button"><i class="fa-solid fa-chevron-left"></i></button>
+  <div class="rail" id="rail">
+    {% for k, s in stations.items() %}
+    <div class="pcard" style="--c: {{ s.color }}">
+      <div class="pc-top"><span class="code">{{ s.code }}</span><span class="ku ku-{{ s.ku[0] }}">{{ ku_label[s.ku[0]] }}</span></div>
+      {{ sicon(s) }}
+      <h3>{{ s.name }}</h3>
+      <span class="tag">{{ s.group }}</span>
+      <p>{{ s.desc }}</p>
+      <div class="spec" dir="ltr"><div><small>CAPACITY</small><b>{{ s.mw }} MW</b></div><div><small>BUILD</small><b>{{ s.days }} d</b></div><div><small>COST</small><b>{{ s.cost }}M$</b></div></div>
+      <p class="note"><i class="fa-solid fa-location-dot"></i> {{ s.ku[1] }}</p>
+      <a class="btn small" href="{{ url_for('login') }}"><i class="fa-solid fa-play"></i> دەستپێکردن</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+<p class="note" style="margin:6px 0 30px">ژمارەکانی توانا و کات و تێچوو تیپیکی و خەمڵێنراون بۆ مەبەستی پەروەردەیی.</p>
+<script>document.querySelectorAll('.arrow').forEach(b=>b.onclick=()=>document.getElementById('rail').scrollBy({left:300*b.dataset.d,behavior:'smooth'}));</script>
+
+<h2 class="title">چوار فەرمانەکەی بەڕێوەبردن</h2>
+<div class="grid">
+  <div class="card" style="--c:#3b82f6"><i class="fa-solid fa-bullseye big"></i><h3>Planning</h3><p>هەڵبژاردنی ئامانج</p></div>
+  <div class="card" style="--c:#a78bfa"><i class="fa-solid fa-people-group big"></i><h3>Organizing</h3><p>پێکەوە کارکردن</p></div>
+  <div class="card" style="--c:#ef4444"><i class="fa-solid fa-compass big"></i><h3>Leading</h3><p>هاوئاهەنگی</p></div>
+  <div class="card" style="--c:#fbbf24"><i class="fa-solid fa-gauge-high big"></i><h3>Controlling</h3><p>چاودێری و پێوان</p></div>
+</div>
+{% endblock %}

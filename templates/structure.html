@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}ڕێکخستنی ڕێکخراو{% endblock %}
+{% block content %}
+<h2 class="title"><i class="fa-solid fa-sitemap"></i> ڕێکخستنی ڕێکخراو (Organizational Structure)</h2>
+
+<div class="panel">
+  <h3><i class="fa-solid fa-diagram-project"></i> ڕێکخستنی ئەم پرۆژەیە</h3>
+  <div class="orgchart">
+    <div><b>Top Manager</b><br><small class="note">ئامانج دیاری دەکات و چاودێری دەکات</small></div>
+    <div class="arrow"><i class="fa-solid fa-arrow-down"></i></div>
+    <div><b>Middle Manager</b><br><small class="note">پلان دروست دەکات و بڕیار دەدات</small></div>
+    <div class="arrow"><i class="fa-solid fa-arrow-down"></i></div>
+    <div><b>First-line Manager</b><br><small class="note">کاری ڕۆژانە جێبەجێ دەکات</small></div>
+  </div>
+  {% if p %}<p class="note">شێوازی ئێستای پرۆژە:
+    <span class="tag">{{ 'Decentralized: ناوەند ڕاستەوخۆ پلان جێبەجێ دەکات' if p.mode == 'decentral' else 'Centralized: بڕیار لە سەرەوە پەسەند دەکرێت' }}</span></p>
+  {% else %}<p class="note">Centralized: بڕیارەکان لە سەرەوە پەسەند دەکرێن. Decentralized: ناوەند ڕاستەوخۆ جێبەجێ دەکات. هەڵبژاردنی ئەمە لە کاتی دروستکردنی پرۆژە دەکرێت.</p>{% endif %}
+</div>
+
+<div class="sgrid">
+  {% for k, s in structures.items() %}<div class="panel"><i class="fa-solid {{ s.icon }}"></i><h3>{{ s.name }}</h3><p class="note">{{ s.desc }}</p></div>{% endfor %}
+</div>
+
+{% if ranking %}
+  <h3 class="title"><i class="fa-solid fa-trophy"></i> کام ڕێکخستن بۆ پرۆژەکەت گونجاوە</h3>
+  {% for k, s, pct in ranking %}
+  <div class="result {% if loop.first %}best{% endif %}" style="--c: #ff7a00">
+    <i class="fa-solid {{ s.icon }} big"></i>
+    <div class="grow"><h3>{{ s.name }} {% if loop.first %}<span class="badge">باشترین هەڵبژاردە</span>{% endif %}</h3>
+      <div class="bar"><div style="width: {{ pct }}%"></div></div></div>
+    <strong>{{ pct }}%</strong>
+  </div>{% endfor %}
+{% endif %}
+
+<form method="post" class="panel">
+  <h3><i class="fa-solid fa-sliders"></i> هۆکارەکانی کاریگەر لەسەر دیزاینی ڕێکخستن</h3>
+  {% for key, label, opts in factors %}
+  <div class="question"><h3>{{ label }}</h3>
+    <div class="opts">{% for text, _ in opts %}<label><input type="radio" name="{{ key }}" value="{{ loop.index0 }}" {{ 'checked' if loop.first }}><span>{{ text }}</span></label>{% endfor %}</div></div>
+  {% endfor %}
+  <button class="btn" type="submit"><i class="fa-solid fa-wand-magic-sparkles"></i> پێشنیار بکە</button>
+</form>
+{% endblock %}

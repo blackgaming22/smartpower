@@ -1,0 +1,59 @@
+{
+ "name": "وێستگەی کارەبای نوێ",
+ "city": "hewler",
+ "station": "thermal",
+ "budget": 300.0,
+ "deadline": 400,
+ "status": "running",
+ "progress": 0,
+ "plan": {
+  "workers": 200,
+  "hours": 8,
+  "quality": "mid",
+  "est": {
+   "dmin": 497,
+   "dmax": 605,
+   "cost": 350.0
+  }
+ },
+ "extra_days": 0,
+ "extra_cost": 0.0,
+ "incident": null,
+ "log": [
+  {
+   "t": "17:08",
+   "who": "Muhammed Abdulsalam",
+   "role": "بەڕێوەبەری باڵا",
+   "text": "پلانەکەی پەسەند کرد"
+  },
+  {
+   "t": "17:07",
+   "who": "Zahra Syamand",
+   "role": "بەڕێوەبەری ناوەند",
+   "text": "پلانی نارد: 200 کارمەند، 8 کاتژمێر/ڕۆژ"
+  },
+  {
+   "t": "17:06",
+   "who": "Muhammed Abdulsalam",
+   "role": "بەڕێوەبەری باڵا",
+   "text": "پرۆژەی «وێستگەی کارەبای نوێ» دروست کرد و ئامانجی دیاری کرد"
+  }
+ ],
+ "tasks": [],
+ "reports": [],
+ "requests": [],
+ "incidents_n": 0,
+ "goals": {
+  "long": "",
+  "mid": "",
+  "short": ""
+ },
+ "mode": "central",
+ "decisions": [],
+ "powers": {
+  "legitimate": 0,
+  "reward": 0,
+  "coercive": 0,
+  "expert": 0
+ }
+}

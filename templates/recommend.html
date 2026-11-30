@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sicon %}
+{% block title %}پێشنیارکردنی وێستگە{% endblock %}
+{% block content %}
+{% if ranking %}
+  <h2 class="title"><i class="fa-solid fa-trophy"></i> ئەنجام بۆ {{ city.name }}</h2>
+  <p class="note big-note"><i class="fa-solid fa-location-dot"></i> {{ city.note }}</p>
+  {% for k, s, pct in ranking %}
+  <div class="result {% if loop.first %}best{% endif %}" style="--c: {{ s.color }}">
+    {{ sicon(s) }}
+    <div class="grow">
+      <h3>{{ s.name }} {% if loop.first %}<span class="badge">باشترین هەڵبژاردە</span>{% endif %}</h3>
+      <div class="bar"><div style="width: {{ pct }}%"></div></div>
+    </div>
+    <strong>{{ pct }}%</strong>
+  </div>
+  {% endfor %}
+  <a class="btn" href="{{ url_for('recommend') }}"><i class="fa-solid fa-rotate-right"></i> دووبارە</a>
+{% else %}
+  <h2 class="title"><i class="fa-solid fa-wand-magic-sparkles"></i> وەڵامی ئەم پرسیارانە بدەوە</h2>
+  <form method="post">
+    <div class="question">
+      <h3><i class="fa-solid fa-location-dot"></i> شوێنی پرۆژەکە لە کوێیە؟</h3>
+      <div class="opts">
+        {% for k, c in cities.items() %}
+        <label><input type="radio" name="city" value="{{ k }}" required><span>{{ c.name }}</span></label>
+        {% endfor %}
+      </div>
+    </div>
+    {% for q in questions %}
+    {% set qi = loop.index0 %}
+    <div class="question">
+      <h3><i class="fa-solid {{ q.icon }}"></i> {{ q.q }}</h3>
+      <div class="opts">
+        {% for text, _ in q.opts %}
+        <label><input type="radio" name="q{{ qi }}" value="{{ loop.index0 }}" required><span>{{ text }}</span></label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    <button class="btn" type="submit"><i class="fa-solid fa-bolt"></i> پێشنیارم بۆ بکە</button>
+  </form>
+{% endif %}
+{% endblock %}
